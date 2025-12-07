@@ -1,0 +1,511 @@
+{
+  "info": {
+    "_postman_id": "egyProperty-collection-id",
+    "name": "EgyProperty Real Estate API",
+    "description": "API collection for EgyProperty real estate backend with user management, WhatsApp messaging, and API configuration endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"John Doe\",\n    \"username\": \"johndoe\",\n    \"email\": \"john@example.com\",\n    \"password\": \"password123\",\n    \"phone\": \"+1234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "register"]
+            },
+            "description": "Register a new user account"
+          }
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"johndoe\",\n    \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "login"]
+            },
+            "description": "Login with username and password to get authentication token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('authToken', response.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "User Management",
+      "item": [
+        {
+          "name": "Get Database URL",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/database-url",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "database-url"]
+            },
+            "description": "Get current user's database URL configuration"
+          }
+        },
+        {
+          "name": "Update Database URL",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"databaseUrl\": \"https://api.example.com/properties\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me/database-url",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "database-url"]
+            },
+            "description": "Update current user's database URL configuration"
+          }
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "Get all users (admin endpoint)"
+          }
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "user-id-here"
+                }
+              ]
+            },
+            "description": "Get specific user by ID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "WhatsApp Messages",
+      "item": [
+        {
+          "name": "Get WhatsApp QR Code",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/messages/qr",
+              "host": ["{{baseUrl}}"],
+              "path": ["messages", "qr"]
+            },
+            "description": "Get WhatsApp QR code for session authentication"
+          }
+        },
+        {
+          "name": "Get Chat List",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/messages/chats",
+              "host": ["{{baseUrl}}"],
+              "path": ["messages", "chats"]
+            },
+            "description": "Get list of unique chats sorted by last activity"
+          }
+        },
+        {
+          "name": "Get Messages by Phone",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/messages/:phone?page=1&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["messages", ":phone"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "phone",
+                  "value": "+1234567890"
+                }
+              ]
+            },
+            "description": "Get messages for a specific phone number with pagination"
+          }
+        },
+        {
+          "name": "Send Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"phone\": \"+1234567890\",\n    \"message\": \"Hello! I'm looking for properties in Cairo. Can you help me find 2-bedroom apartments?\",\n    \"sender\": \"user\",\n    \"name\": \"John Doe\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/messages",
+              "host": ["{{baseUrl}}"],
+              "path": ["messages"]
+            },
+            "description": "Send a new WhatsApp message"
+          }
+        }
+      ]
+    },
+    {
+      "name": "API Configuration",
+      "item": [
+        {
+          "name": "Get All APIs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/apis",
+              "host": ["{{baseUrl}}"],
+              "path": ["apis"]
+            },
+            "description": "Get all API configurations for the authenticated user"
+          }
+        },
+        {
+          "name": "Get API by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/apis/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["apis", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "api-id-here"
+                }
+              ]
+            },
+            "description": "Get a specific API configuration by ID"
+          }
+        },
+        {
+          "name": "Create API Configuration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Property Search API\",\n    \"url\": \"https://api.realestate.com/properties/search\",\n    \"method\": \"POST\",\n    \"description\": \"API for searching properties with filters\",\n    \"bodyStructure\": {\n        \"location\": \"string\",\n        \"propertyType\": \"string\",\n        \"minPrice\": \"number\",\n        \"maxPrice\": \"number\",\n        \"bedrooms\": \"number\",\n        \"bathrooms\": \"number\"\n    },\n    \"headers\": {\n        \"Content-Type\": \"application/json\",\n        \"Authorization\": \"Bearer your-api-key\"\n    },\n    \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/apis",
+              "host": ["{{baseUrl}}"],
+              "path": ["apis"]
+            },
+            "description": "Create a new API configuration for property search"
+          }
+        },
+        {
+          "name": "Update API Configuration",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Updated Property Search API\",\n    \"url\": \"https://api.realestate.com/v2/properties/search\",\n    \"method\": \"POST\",\n    \"description\": \"Updated API for searching properties with enhanced filters\",\n    \"bodyStructure\": {\n        \"location\": \"string\",\n        \"propertyType\": \"string\",\n        \"minPrice\": \"number\",\n        \"maxPrice\": \"number\",\n        \"bedrooms\": \"number\",\n        \"bathrooms\": \"number\",\n        \"amenities\": \"array\"\n    },\n    \"headers\": {\n        \"Content-Type\": \"application/json\",\n        \"Authorization\": \"Bearer your-updated-api-key\"\n    },\n    \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/apis/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["apis", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "api-id-here"
+                }
+              ]
+            },
+            "description": "Update an existing API configuration"
+          }
+        },
+        {
+          "name": "Delete API Configuration",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/apis/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["apis", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "api-id-here"
+                }
+              ]
+            },
+            "description": "Delete an API configuration"
+          }
+        },
+        {
+          "name": "Toggle API Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/apis/:id/toggle",
+              "host": ["{{baseUrl}}"],
+              "path": ["apis", ":id", "toggle"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "api-id-here"
+                }
+              ]
+            },
+            "description": "Toggle API configuration active/inactive status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sample API Configurations",
+      "item": [
+        {
+          "name": "Create Fields Metadata API",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"getFieldsMetadata\",\n    \"url\": \"https://api.realestate.com/metadata/fields\",\n    \"method\": \"GET\",\n    \"description\": \"Get available search fields and their metadata for property search\",\n    \"bodyStructure\": {},\n    \"headers\": {\n        \"Content-Type\": \"application/json\",\n        \"Authorization\": \"Bearer your-api-key\"\n    },\n    \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/apis",
+              "host": ["{{baseUrl}}"],
+              "path": ["apis"]
+            },
+            "description": "Create API configuration for getting property search field metadata"
+          }
+        },
+        {
+          "name": "Create Primary Units Search API",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"searchPrimaryUnits\",\n    \"url\": \"https://api.realestate.com/properties/primary/search\",\n    \"method\": \"POST\",\n    \"description\": \"Search for primary property units with detailed filters\",\n    \"bodyStructure\": {\n        \"location\": \"string\",\n        \"propertyType\": \"string\",\n        \"minPrice\": \"number\",\n        \"maxPrice\": \"number\",\n        \"bedrooms\": \"number\",\n        \"bathrooms\": \"number\",\n        \"area\": \"number\",\n        \"amenities\": \"array\"\n    },\n    \"headers\": {\n        \"Content-Type\": \"application/json\",\n        \"Authorization\": \"Bearer your-api-key\"\n    },\n    \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/apis",
+              "host": ["{{baseUrl}}"],
+              "path": ["apis"]
+            },
+            "description": "Create API configuration for searching primary property units"
+          }
+        },
+        {
+          "name": "Create Grouped Units Search API",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"searchGroupedUnits\",\n    \"url\": \"https://api.realestate.com/properties/grouped/search\",\n    \"method\": \"POST\",\n    \"description\": \"Search for grouped property units with aggregated results\",\n    \"bodyStructure\": {\n        \"location\": \"string\",\n        \"propertyType\": \"string\",\n        \"priceRange\": {\n            \"min\": \"number\",\n            \"max\": \"number\"\n        },\n        \"groupBy\": \"string\",\n        \"sortBy\": \"string\",\n        \"limit\": \"number\"\n    },\n    \"headers\": {\n        \"Content-Type\": \"application/json\",\n        \"Authorization\": \"Bearer your-api-key\"\n    },\n    \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/apis",
+              "host": ["{{baseUrl}}"],
+              "path": ["apis"]
+            },
+            "description": "Create API configuration for searching grouped property units"
+          }
+        }
+      ]
+    }
+  ]
+}

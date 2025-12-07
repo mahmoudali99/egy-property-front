@@ -1,0 +1,56 @@
+/* Global styles for Pharmacy Smart */
+
+:root {
+  /* Color Variables */
+  --background: 220 15% 97%;
+  --foreground: 220 20% 15%;
+  --border: 220 15% 85%;
+  
+  --card: 0 0% 100%;
+  --card-foreground: 220 20% 15%;
+  --card-border: 220 15% 92%;
+  
+  --primary: 210 100% 45%;
+  --primary-foreground: 0 0% 100%;
+  
+  --secondary: 220 15% 94%;
+  --secondary-foreground: 220 20% 15%;
+  
+  --muted: 220 15% 94%;
+  --muted-foreground: 220 15% 45%;
+  
+  --accent: 220 12% 95%;
+  --accent-foreground: 220 20% 15%;
+  
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  
+  --success: 142 76% 36%;
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 100%;
+  
+  --chart-1: 210 100% 45%;
+  --chart-2: 142 76% 36%;
+  --chart-3: 38 92% 50%;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+}
+
+body {
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+}
+
+#__next {
+  height: 100%;
+}
